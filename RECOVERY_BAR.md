@@ -2,7 +2,7 @@
 
 Author: Dhara Patel (methods lane, Stage 4A)
 Date written: 10/21/2026
-Committed in git (hash): ____________ (added after committing)
+Committed in git (hash): ed2a2b7(added after committing)
 
 This bar is written and committed before the many-runs study is run, and is not
 changed after seeing its results.
