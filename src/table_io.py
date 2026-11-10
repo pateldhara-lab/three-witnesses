@@ -35,9 +35,10 @@ REQUIRED_COLUMNS = (
 # order matters: it is the column order given to triple collocation
 TC_COLUMNS = ("exporter_t", "importer_aligned_total_t", "ship_t")
 TC_NAMES = ("exporter", "importer", "ships")
-# flags that mean "do not trust this month"; single_source rows are normally
-# incomplete already (a NaN somewhere) and drop out on their own.
-DEFAULT_EXCLUDE_FLAGS = ("missing", "known_source_error", "single_source")
+# flags that mean "do not use this month".  single_source (Liberia: the figure has one printed
+# copy that is unconfirmed) is KEPT by default, because the value exists; pass
+# exclude_flags=("missing", "known_source_error", "single_source") for a sensitivity run.
+DEFAULT_EXCLUDE_FLAGS = ("missing", "known_source_error")
 VALID_FLAGS = {"missing", "known_source_error", "single_source"}
 NUMERIC_COLUMNS = tuple(c for c in REQUIRED_COLUMNS if c not in ("country", "month", "flag"))
 
