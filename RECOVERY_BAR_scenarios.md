@@ -2,10 +2,10 @@
 
 Author: Dhara Patel (methods lane, Stage 4A)
 Date written: November 9,2026
-Committed in git (hash): ____ (fill in after committing; add the hash in a second commit, as for the first bar)
+Committed in git (hash): 711eb91 (fill in after committing; add the hash in a second commit, as for the first bar)
 
 This file is written and committed BEFORE `scripts/run_scenarios.py` is run for real, and is not
-changed after seeing results. It follows the same discipline as `RECOVERY_BAR.md`.
+changed after seeing results. Idoes doest follows the same discipline as `RECOVERY_BAR.md`.
 
 ## Why this exists
 The first study (`RECOVERY_BAR.md`) was a baseline: independent mistakes, a steady share, a full
