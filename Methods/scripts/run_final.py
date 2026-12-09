@@ -11,6 +11,7 @@ Reads data/side_by_side.csv and ../Processed/lag_table.csv.  Writes results/fina
     tc_joint_lag.csv             TC at the Joint lag with Bootstrap intervals          [D]
     planted_test.csv             Real-table planted test                              [E]
     twins.csv                    Country twins against the scenario bar               [C]
+    tie_rule.csv                 Ranking with ties (rule from Presentation 2)
     verdict.csv                  Final verdict per country (rule in FINAL_BAR.md)
     final_report.txt             Everything above in words
     fig_*.png                    Figures for the slides
@@ -197,6 +198,37 @@ for _, r in tcj.iterrows():
     L.append(f"   {NAMES[r.country]:<14}{int(r.rows):>5}" + "".join(f"{x:>26}" for x in cells) + f"   {k:>6}/16")
     if r.reasons:
         L.append(f"   {'':<19}status: {r.reasons}")
+L.append("")
+
+# ======================================================================= Tie rule (promised in Presentation 2)
+# "Rank only if the order holds in 80% of resamples; otherwise say tied" (Presentation 2, Q1 road ahead, step 5).
+# A Negative variance counts as zero noise (too clean to measure), so that record ranks as cleanest in that resample.
+rng = np.random.default_rng(SEED + 6)
+SHORT = {"exporter": "Exporter", "importer": "Importer", "ships": "Ship"}
+tie_rows = []
+L += ["TIE RULE (Presentation 2): rank two records only if one is cleaner in at least 80% of resamples, else 'tied'",
+      f"   {'country':<14}{'Ship<Imp':>10}{'Exp<Imp':>10}{'Exp<Ship':>10}   ranking at the Joint lag (cleanest first)"]
+for c in COUNTRIES:
+    y = yoy_joint[c]
+    idx = block_bootstrap_indices(len(y), 6, N_BOOT, rng)
+    nv, sv = tc_batch(cov_batch(y[idx]))
+    ratio = np.clip(nv, 0, None) / np.where(sv > 0, sv, np.nan)
+    pairs = {("ships", "importer"): (2, 1), ("exporter", "importer"): (0, 1), ("exporter", "ships"): (0, 2)}
+    share = {k: float(np.nanmean(ratio[:, i] < ratio[:, j])) for k, (i, j) in pairs.items()}
+    words = []
+    for (a1, b1), v in share.items():
+        if v >= 0.8:
+            words.append(f"{SHORT[a1]} cleaner than {SHORT[b1]}")
+        elif v <= 0.2:
+            words.append(f"{SHORT[b1]} cleaner than {SHORT[a1]}")
+        else:
+            words.append(f"{SHORT[a1]} and {SHORT[b1]} tied")
+    tie_rows.append({"country": c, "share_ships_cleaner_than_importer": share[("ships", "importer")],
+                     "share_exporter_cleaner_than_importer": share[("exporter", "importer")],
+                     "share_exporter_cleaner_than_ships": share[("exporter", "ships")], "ranking": "; ".join(words)})
+    L.append(f"   {NAMES[c]:<14}{share[('ships', 'importer')]:>10.0%}{share[('exporter', 'importer')]:>10.0%}"
+             f"{share[('exporter', 'ships')]:>10.0%}   " + "; ".join(words))
+pd.DataFrame(tie_rows).to_csv(os.path.join(OUT, "tie_rule.csv"), index=False)
 L.append("")
 
 # ======================================================================= E. Real-table planted test

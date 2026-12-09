@@ -1,0 +1,6 @@
+country,share_ships_cleaner_than_importer,share_exporter_cleaner_than_importer,share_exporter_cleaner_than_ships,ranking
+AUS,1.0,1.0,1.0,Ship cleaner than Importer; Exporter cleaner than Importer; Exporter cleaner than Ship
+BRA,0.982,0.382,0.004,Ship cleaner than Importer; Exporter and Importer tied; Ship cleaner than Exporter
+LBR,0.61,1.0,1.0,Ship and Importer tied; Exporter cleaner than Importer; Exporter cleaner than Ship
+PER,0.342,0.82,0.842,Ship and Importer tied; Exporter cleaner than Importer; Exporter cleaner than Ship
+ZAF,0.778,0.064,0.022,Ship and Importer tied; Importer cleaner than Exporter; Ship cleaner than Exporter

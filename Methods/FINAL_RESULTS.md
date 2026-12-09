@@ -4,16 +4,19 @@ Dhara Patel, 8 December 2026. The plan and pass bars were written before these r
 Terms follow glossary v5. Terms proposed for v6 are marked *(v6)*. Every number comes from `results/final/`,
 produced by `scripts/run_final.py` and `scripts/run_scenarios_fitted.py`.
 
-## Answer to Q1 in four sentences
-1. No record is shown to be worse than the others in any country. The Ship record is never noisier than both
-   customs records, and in Brazil and Australia it looks cleaner than the Importer record under two different methods
-   and at every one of the 16 lag pairs we tried.
-2. The rule we fixed in advance still does not let us call Brazil "shown". Its twin narrowly misses the
-   Interval coverage bar for the ship record (78% against 80%). Australia's ship and exporter records cover the
-   same two ports, so its result is confounded.
-3. Measured as a typical monthly miss, the Importer record is off by about 7 to 30 log points (roughly %) depending on
-   the country, the Ship record by about 1 to 26, and the Exporter record by about 2 to 15. The Importer record is the
-   noisiest or tied for noisiest everywhere.
+## Answer to Q1 in plain words
+1. We can rank the records in every country, with honest ties, using the rule we announced in Presentation 2:
+   one record counts as cleaner than another only if it comes out cleaner in at least 80% of resamples.
+   - Australia: Exporter cleanest, then Ship, then Importer. Ship and exporter cover the same two ports, so treat
+     the top of this ranking with care.
+   - Brazil: Ship cleanest; Exporter and Importer tied.
+   - Liberia and Peru: Exporter cleanest; Ship and Importer tied.
+   - South Africa: Exporter noisiest; Ship and Importer tied (78%, just under the 80% line).
+2. The Ship record is never ranked noisier than the Importer record. In Brazil and Australia it is ranked cleaner,
+   and in those two countries it holds at all 16 lag pairs and under a second method (the Three cornered hat).
+3. The stricter rule we fixed this week (non-overlapping intervals, plus a passing country twin, plus agreement with
+   the hat) is not met anywhere. Brazil comes closest: its twin misses the ship Interval coverage bar by 2 points
+   (78% against 80%). The size of each record's noise is still uncertain even where its rank is clear.
 4. Replacing Gaussian white noise with noise fitted to our own data does not change what triple collocation can and
    cannot do. The same six scenarios fail clearly, and the point estimates stay within 25%.
 
@@ -106,7 +109,9 @@ charges it to that record.
 Stage 2 as a flag detector (Ben's rules) is not run. That waits on the glossary question about Stage 2.
 
 ## 5. Three cornered hat *(v6)*: a second view
-Each record's typical monthly miss in log points (about %), 2019 to 2024, with the 90% interval. Each year's mean is
+Each record's typical monthly miss in log points (about %), 2019 to 2024, with the 90% interval. The point estimates
+are the same as the "second method" in Presentation 2 (slides 10 and 14); what is new is that it now lives in the
+shared code, with intervals. Each year's mean is
 removed, so a Coverage that shifts between years is not counted as noise. Timing differences are counted.
 
 | Country | Exporter | Importer | Ship |
@@ -125,7 +130,19 @@ removed, so a Coverage that shifts between years is not counted as noise. Timing
 
 Figure: `fig_hat.png`.
 
-## 6. Country twins and the final verdict
+## 6. Ranking with ties (rule from Presentation 2)
+Share of 500 resamples, at the Joint lag, in which the first record is cleaner (lower NSR) than the second.
+A Negative variance counts as zero noise. File: `results/final/tie_rule.csv`.
+
+| Country | Ship cleaner than Importer | Exporter cleaner than Importer | Exporter cleaner than Ship | Ranking, cleanest first |
+|---|---|---|---|---|
+| Australia | 100% | 100% | 100% | Exporter, Ship, Importer |
+| Brazil | 98% | 38% | 0% | Ship, then Exporter = Importer |
+| Liberia | 61% | 100% | 100% | Exporter, then Ship = Importer |
+| Peru | 34% | 82% | 84% | Exporter, then Ship = Importer |
+| South Africa | 78% | 6% | 2% | Ship = Importer, then Exporter |
+
+## 7. Country twins and the final verdict
 A twin is the country's own smoothed Exporter record, used as the truth, plus Fitted noise sized by the hat.
 
 | Country | Twin passes bar? | Ship vs Importer at the Joint lag | Verdict (rule in FINAL_BAR.md) | Exporter measurable by TC |
@@ -140,7 +157,7 @@ Twins are harder than reality. Smoothing the truth removes some real month-to-mo
 ship NSR is 0.87, against 0.20 on the real table. A twin pass therefore means the method works even with more noise
 than we observe.
 
-## 7. Fourth record (Report 2 item iv): not run
+## 8. Fourth record (Report 2 item iv): not run
 No series in our table measures the same True flow. Splitting the Importer record into China and EU27 gives two
 different scopes, which breaks the Measurement model. With n = 4 records there would be n(n-3)/2 = 2 spare equations
 to test independence. A second ship-tracking provider for the same ports would be the natural fourth record (future

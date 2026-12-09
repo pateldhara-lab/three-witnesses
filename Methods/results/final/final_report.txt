@@ -1,7 +1,7 @@
 ==============================================================================
 FINAL Q1 ANALYSES (FINAL_BAR.md)
 ==============================================================================
-table: side_by_side.csv   code version (git): dc3d861   seed 20261208   full run
+table: side_by_side.csv   code version (git): d9d151c   seed 20261208   full run
 bootstrap 500 resamples x 6-month blocks; twins 500 datasets; planted test 500 draws
 
 A. PAIR RESIDUALS AND THE FITTED NOISE
@@ -47,6 +47,14 @@ D. JOINT LAG AND TC ON THE REAL TABLE
    Peru             57undefined (0.00-1.01; 50%)      3.29 (1.04-7.00; 0%)      3.06 (1.51-5.53; 0%)       16/16
                       status: weak_link:importer-ships (corr=0.09);negative_noise_variance:exporter
    South Africa     59      1.71 (0.93-4.58; 0%)      1.04 (0.61-1.51; 1%)     0.65 (0.00-1.25; 13%)        8/16
+
+TIE RULE (Presentation 2): rank two records only if one is cleaner in at least 80% of resamples, else 'tied'
+   country         Ship<Imp   Exp<Imp  Exp<Ship   ranking at the Joint lag (cleanest first)
+   Australia           100%      100%      100%   Ship cleaner than Importer; Exporter cleaner than Importer; Exporter cleaner than Ship
+   Brazil               98%       38%        0%   Ship cleaner than Importer; Exporter and Importer tied; Ship cleaner than Exporter
+   Liberia              61%      100%      100%   Ship and Importer tied; Exporter cleaner than Importer; Exporter cleaner than Ship
+   Peru                 34%       82%       84%   Ship and Importer tied; Exporter cleaner than Importer; Exporter cleaner than Ship
+   South Africa         78%        6%        2%   Ship and Importer tied; Importer cleaner than Exporter; Ship cleaner than Exporter
 
 E. REAL-TABLE PLANTED TEST (extra noise of known variance planted in one record, 500 draws)
    recovery = rise in that record's estimated Noise variance / planted variance (target 1); leak = same for the others (target 0)
