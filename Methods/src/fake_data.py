@@ -36,6 +36,10 @@ class SimSpec:
     seasonal_amp: float = 10.0
     ar_phi: float = 0.8                         # persistence of the true series
     ar_sd: float = 10.0
+    # Fitted noise shape (FINAL_BAR.md, A). Defaults reproduce Report 2's Gaussian white noise exactly.
+    noise_nu: float = None                      # Student-t tail weight; None = Gaussian
+    noise_phi: float = 0.0                      # persistence of the noise (AR(1))
+    noise_beta: float = 0.0                     # volume exponent: 1 = proportional to the level
 
 
 @dataclass
@@ -80,16 +84,46 @@ def simulate(spec: SimSpec = SimSpec(), rng=None, seed=None) -> SimData:
     r = np.asarray(spec.noise_levels, float)
     a = np.asarray(spec.scales, float)
     b = np.asarray(spec.offsets, float)
-    sd_level = r * np.abs(a) * sd_true / np.sqrt(2.0)  # sqrt(2): yoy differencing
+    phi = float(spec.noise_phi)
+    # yoy differencing multiplies the noise variance by 2 (1 - phi^12); sqrt(2) for white noise
+    sd_level = r * np.abs(a) * sd_true / np.sqrt(2.0 * (1.0 - phi ** 12))
 
-    z = rng.standard_normal((spec.n_months, 3))
+    if spec.noise_nu is None and phi == 0.0:
+        z = rng.standard_normal((spec.n_months, 3))
+    else:
+        z = shaped_unit_noise(spec.n_months, 3, spec.noise_nu, phi, rng)
     if spec.error_corr != 0.0:
         i, j = spec.correlated_pair
         z[:, j] = spec.error_corr * z[:, i] + np.sqrt(1 - spec.error_corr ** 2) * z[:, j]
+    if spec.noise_beta:
+        m = (np.clip(truth, 1e-9, None) / truth.mean()) ** spec.noise_beta
+        z = z * (m / np.sqrt(np.mean(m ** 2)))[:, None]
     noise = z * sd_level
 
     records = a * truth[:, None] + b + noise
     return SimData(spec, truth, records, noise, true_yoy, yoy_changes(records), r.copy())
+
+
+def shaped_unit_noise(n: int, k: int, nu, phi: float, rng, burn: int = 50) -> np.ndarray:
+    """(n, k) noise with variance 1: AR(1) with persistence phi and Student-t(nu) innovations.
+
+    eps_t = phi * eps_(t-1) + sqrt(1 - phi^2) * eta_t, eta_t ~ t(nu) scaled to variance 1 (Gaussian if nu is None).
+    """
+    if not -1 < phi < 1:
+        raise ValueError("phi must be in (-1, 1)")
+    m = n + burn
+    if nu is None:
+        eta = rng.standard_normal((m, k))
+    else:
+        if nu <= 2:
+            raise ValueError("nu must exceed 2 (finite variance)")
+        eta = rng.standard_t(nu, size=(m, k)) * np.sqrt((nu - 2.0) / nu)
+    eps = np.empty((m, k))
+    eps[0] = eta[0]
+    c = np.sqrt(1.0 - phi ** 2)
+    for t in range(1, m):
+        eps[t] = phi * eps[t - 1] + c * eta[t]
+    return eps[burn:]
 
 
 def realized_noise_levels(sim: SimData) -> np.ndarray:

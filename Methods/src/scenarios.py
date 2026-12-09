@@ -61,13 +61,16 @@ class Scenario:
     extra_cargo: float = 0.0
 
 
-def simulate_scenario(sc: Scenario, rng):
+def simulate_scenario(sc: Scenario, rng, shape: dict | None = None):
     """One fake dataset with the scenario's damages.
+
+    shape: optional Fitted noise shape {"noise_nu", "noise_phi", "noise_beta"} (FINAL_BAR.md, B);
+    None keeps Report 2's Gaussian white noise.
 
     Returns (yoy (n,3) with NaN where unusable, planted (3,), true_yoy).
     """
     spec = SimSpec(n_months=sc.n_months, noise_levels=sc.noise_levels, scales=sc.scales,
-                   error_corr=sc.error_corr, correlated_pair=sc.correlated_pair)
+                   error_corr=sc.error_corr, correlated_pair=sc.correlated_pair, **(shape or {}))
     sim = simulate(spec, rng=rng)
     n = sc.n_months
     ramp = 1.0 + np.outer(np.linspace(0.0, 1.0, n), np.asarray(sc.drift, float))   # (n,3)
@@ -100,7 +103,7 @@ def simulate_scenario(sc: Scenario, rng):
 
 
 def run_scenario(sc: Scenario, n_runs: int, seed: int, n_boot: int = 500,
-                 block_len: int = 6, level: float = 0.90) -> dict:
+                 block_len: int = 6, level: float = 0.90, shape: dict | None = None) -> dict:
     """Many fake datasets for one scenario; everything determined by `seed`."""
     rng = np.random.default_rng(seed)
     R = n_runs
@@ -111,7 +114,7 @@ def run_scenario(sc: Scenario, n_runs: int, seed: int, n_boot: int = 500,
            "flagged": np.zeros(R, bool), "reasons": [], "n_rows": np.zeros(R, int),
            "failed": np.zeros(R, bool)}
     for r in range(R):
-        yoy, _, _ = simulate_scenario(sc, rng)
+        yoy, _, _ = simulate_scenario(sc, rng, shape)
         keep = np.isfinite(yoy).all(axis=1)
         out["n_rows"][r] = int(keep.sum())
         x = yoy[keep]

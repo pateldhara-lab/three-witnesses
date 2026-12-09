@@ -1,0 +1,25 @@
+SCENARIO STUDY WITH THE FITTED NOISE SHAPE (FINAL_BAR.md, B)
+shape: nu 14.6, phi -0.31, beta 0.60; runs 500, bootstrap 500, seed 20261109+k; bar 711eb91 unchanged
+
+scenario              Gaussian (R2)   Fitted noise   imp/ship median (planted)      coverage imp/ship  wrong call
+A1_zaf_like                   holds    narrow miss   1.51/1.57 (1.55/1.60)           80%/81%        1.0%
+A2_bra_like           clear failure  clear failure   1.24/0.45 (1.25/0.20)           80%/74%        0.0%
+A3_all_equal                  holds          holds   1.01/0.97 (1.00/1.00)           80%/83%        3.2%
+A4_ships_worst                holds    narrow miss   0.79/1.56 (0.80/1.60)           78%/81%        0.0%
+B1_short_window         narrow miss    narrow miss   0.82/1.50 (0.80/1.60)           82%/75%        0.2%
+C1_ships_drift_9              holds          holds   0.81/1.61 (0.80/1.60)           80%/81%        0.0%
+C2_ships_drift_24       narrow miss    narrow miss   0.84/1.82 (0.80/1.60)           80%/78%        0.0%
+D1_shared_025           narrow miss    narrow miss   0.68/1.66 (0.80/1.60)           76%/81%        0.0%
+D2_shared_050         clear failure  clear failure   0.60/1.78 (0.80/1.60)           66%/78%        0.0%
+E1_false_zero         clear failure  clear failure   1.61/1.53 (0.80/1.60)           61%/84%        0.0%
+E2_unit_slip          clear failure  clear failure   1.44/1.48 (0.80/1.60)           83%/84%        0.4%
+E3_zero_flagged         narrow miss    narrow miss   0.78/1.58 (0.80/1.60)           78%/84%        0.0%
+F1_combined             narrow miss    narrow miss   0.70/1.73 (0.80/1.60)           77%/79%        0.0%
+G1_timing_1           clear failure  clear failure   1.35/1.61 (0.80/1.60)           48%/84%        0.0%
+G2_timing_3           clear failure  clear failure   2.66/1.49 (0.80/1.60)           13%/86%        1.4%
+H1_janfeb_merge               holds    narrow miss   0.84/1.59 (0.80/1.60)           77%/82%        0.0%
+I1_nonore_cargo         narrow miss    narrow miss   0.80/1.72 (0.80/1.60)           79%/76%        0.0%
+J1_steady_shares        narrow miss          holds   0.83/1.60 (0.80/1.60)           82%/84%        0.0%
+
+Gaussian (Report 2): {'holds': 5, 'narrow miss': 7, 'clear failure': 6}
+Fitted noise:        {'holds': 3, 'narrow miss': 9, 'clear failure': 6}

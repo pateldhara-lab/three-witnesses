@@ -1,0 +1,19 @@
+scenario,gaussian_verdict,fitted_verdict,holds,failed_checks,exporter_planted,importer_planted,ships_planted,exporter_median_est,importer_median_est,ships_median_est,exporter_coverage,importer_coverage,ships_coverage,right_call,wrong_call,failed_run_share
+A1_zaf_like,holds,narrow miss,False,coverage_importer,0.75,1.55,1.6,0.8720738369575098,1.5145677688694779,1.56789342252017,0.794,0.798,0.812,0.002,0.01,0.226
+A2_bra_like,clear failure,clear failure,False,coverage_ships;bias_ships,1.25,1.25,0.2,1.2300377166110443,1.2401959870142019,0.44846285326857516,0.816,0.804,0.738,0.518,0.0,0.428
+A3_all_equal,holds,holds,True,,1.0,1.0,1.0,0.9735465236672097,1.0090162249078722,0.9716518979698532,0.768,0.8,0.832,0.0,0.032,0.038
+A4_ships_worst,holds,narrow miss,False,coverage_importer,0.5,0.8,1.6,0.578084546071533,0.7925953240382485,1.5574136417092435,0.766,0.778,0.812,0.112,0.0,0.25
+B1_short_window,narrow miss,narrow miss,False,coverage_ships,0.5,0.8,1.6,0.7148124912932587,0.8184181005978217,1.4960141795694548,0.79,0.816,0.754,0.014,0.002,0.476
+C1_ships_drift_9,holds,holds,True,,0.5,0.8,1.6,0.5756264061072744,0.8054378516138736,1.613358275569331,0.77,0.802,0.812,0.126,0.0,0.262
+C2_ships_drift_24,narrow miss,narrow miss,False,coverage_importer;coverage_ships,0.5,0.8,1.6,0.5894900741992367,0.8389655509866132,1.8246760323518907,0.778,0.796,0.78,0.164,0.0,0.3
+D1_shared_025,narrow miss,narrow miss,False,coverage_importer,0.5,0.8,1.6,0.4919560258102549,0.6811585143713765,1.6634972067881786,0.732,0.762,0.81,0.312,0.0,0.324
+D2_shared_050,clear failure,clear failure,False,coverage_importer;coverage_ships;bias_importer,0.5,0.8,1.6,0.38553846021224003,0.5957435247445617,1.7797449472886793,0.604,0.658,0.778,0.602,0.0,0.464
+E1_false_zero,clear failure,clear failure,False,coverage_importer;bias_importer,0.5,0.8,1.6,0.7084095028063296,1.6107730540370393,1.5302296478565545,0.784,0.61,0.836,0.004,0.0,0.32
+E2_unit_slip,clear failure,clear failure,False,bias_importer,0.5,0.8,1.6,5.275739018727521,1.43901673570269,1.4830476930465923,0.58,0.828,0.836,0.0,0.004,0.826
+E3_zero_flagged,narrow miss,narrow miss,False,coverage_importer,0.5,0.8,1.6,0.5584243872748065,0.7841416210435921,1.5847424660701601,0.754,0.782,0.838,0.12,0.0,0.256
+F1_combined,narrow miss,narrow miss,False,coverage_importer;coverage_ships,0.5,0.8,1.6,0.49012775802716557,0.700487508526055,1.7271623274837458,0.73,0.768,0.786,0.276,0.0,0.396
+G1_timing_1,clear failure,clear failure,False,coverage_importer;bias_importer,0.5,0.8,1.6,0.671723036404241,1.3525903976377873,1.613872336517572,0.7675350701402806,0.4789579158316633,0.843687374749499,0.012,0.0,0.332
+G2_timing_3,clear failure,clear failure,False,coverage_importer;bias_importer,0.5,0.8,1.6,0.8786478970105835,2.6633523023221146,1.4935532603601063,0.85,0.132,0.86,0.0,0.014,0.496
+H1_janfeb_merge,holds,narrow miss,False,coverage_importer,0.5,0.8,1.6,0.5669089155922549,0.8366413983773476,1.586289283454871,0.73,0.766,0.816,0.082,0.0,0.298
+I1_nonore_cargo,narrow miss,narrow miss,False,coverage_importer;coverage_ships,0.5,0.8,1.6,0.5785472615250346,0.7984147456074252,1.7244940202980883,0.808,0.786,0.762,0.164,0.0,0.278
+J1_steady_shares,narrow miss,holds,True,,0.5,0.8,1.6,0.5490657332577737,0.827498212606252,1.6004290376890296,0.784,0.818,0.838,0.112,0.0,0.254

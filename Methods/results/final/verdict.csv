@@ -1,0 +1,6 @@
+country,verdict,reason,exporter_measurable,exporter_negative_share
+AUS,Ship vs Importer: not shown,twin fails (coverage_ships;bias_ships),False,0.806
+BRA,Ship vs Importer: not shown,twin fails (coverage_ships),True,0.0
+LBR,Ship vs Importer: not shown,ship and importer intervals overlap at the Joint lag,False,0.832
+PER,Ship vs Importer: not shown,ship and importer intervals overlap at the Joint lag,False,0.504
+ZAF,Ship vs Importer: not shown,ship and importer intervals overlap at the Joint lag,True,0.0

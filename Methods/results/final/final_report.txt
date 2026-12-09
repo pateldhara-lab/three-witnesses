@@ -1,0 +1,84 @@
+==============================================================================
+FINAL Q1 ANALYSES (FINAL_BAR.md)
+==============================================================================
+table: side_by_side.csv   code version (git): dc3d861   seed 20261208   full run
+bootstrap 500 resamples x 6-month blocks; twins 500 datasets; planted test 500 draws
+
+A. PAIR RESIDUALS AND THE FITTED NOISE
+   Pair residual = Log ratio 100 ln(x/y) minus its calendar-year mean; sd in log points (about %).
+   country        S/E       M/E       M/S   (sd, log points)
+   AUS            2.0       7.3       7.1
+   BRA            8.2      11.8      11.0
+   LBR           26.3      29.6      38.0
+   PER           25.8      26.0      30.1
+   ZAF           14.9      16.9      16.3
+   Fitted noise shape (one for all records):
+     tail weight nu   = 14.6   (Student-t fit to 1050 standardised residuals; excess kurtosis 0.54; Gaussian = infinite nu, 0 kurtosis)
+     persistence phi  = -0.31   (median lag-1 autocorrelation over 15 country-pairs; within-year demeaning alone pulls it down by about 0.09)
+     volume exponent  = 0.60   (1 + slope -0.40, se 0.03 not adjusted for clustering, 72 country-year-pairs, Higher SPI group)
+     -> noise_t = sigma * level_ref * (level_t/level_ref)^beta * eps_t,  eps_t = phi eps_(t-1) + sqrt(1-phi^2) eta_t,  eta ~ t(nu) with variance 1
+
+F. THREE CORNERED HAT: each record's typical monthly miss, log points (about %), 90% interval
+   country        months              Exporter              Importer                  Ship
+   Australia          71         1.9 (0.0-3.3)         7.3 (6.4-8.4)         0.9 (0.0-1.8)
+   Brazil             70         6.7 (5.1-8.8)       10.2 (8.2-11.8)         5.2 (2.6-6.5)
+   Liberia            69        8.3 (0.0-14.3)      29.6 (25.1-34.2)      26.0 (18.8-32.9)
+   Peru               69      15.3 (10.3-20.4)      22.3 (17.4-25.4)      22.0 (18.5-25.6)
+   South Africa       71       11.4 (7.9-13.6)      13.3 (10.3-14.5)       10.4 (6.7-14.0)
+   Removes each year's mean, so a Coverage that changes between years does not count as noise.
+   Timing differences between records count as noise here.
+
+D. JOINT LAG AND TC ON THE REAL TABLE
+   Joint lag = (China, EU27) pair maximising mean YoY corr of the importer with BOTH the exporter and ship records.
+   country         Fitted lag  Joint lag   Timing (CHN/EU) fitted -> joint
+   Australia              1,3        1,3            pass/fail -> pass/fail
+   Brazil                 2,3        2,3            pass/fail -> pass/fail
+   Liberia                3,1        3,1            fail/pass -> fail/pass
+   Peru                   1,2        1,0            pass/fail -> pass/pass
+   South Africa           1,0        1,1            pass/fail -> pass/pass
+
+   NSR at the Joint lag (lower = cleaner), 90% Bootstrap interval, share of resamples with a Negative variance
+   country        rows                  Exporter                  Importer                      Ship   ships cleaner in x/16 lag pairs
+   Australia        59undefined (0.00-0.25; 81%)      1.63 (1.34-2.62; 0%)      0.54 (0.41-0.79; 0%)       16/16
+                      status: negative_noise_variance:exporter
+   Brazil           58      1.25 (0.86-3.03; 0%)      1.24 (0.94-2.54; 0%)     0.20 (0.00-0.51; 68%)       16/16
+   Liberia          57undefined (0.00-0.23; 83%)      0.84 (0.68-1.09; 0%)      0.84 (0.48-1.31; 0%)       16/16
+                      status: negative_noise_variance:exporter
+   Peru             57undefined (0.00-1.01; 50%)      3.29 (1.04-7.00; 0%)      3.06 (1.51-5.53; 0%)       16/16
+                      status: weak_link:importer-ships (corr=0.09);negative_noise_variance:exporter
+   South Africa     59      1.71 (0.93-4.58; 0%)      1.04 (0.61-1.51; 1%)     0.65 (0.00-1.25; 13%)        8/16
+
+E. REAL-TABLE PLANTED TEST (extra noise of known variance planted in one record, 500 draws)
+   recovery = rise in that record's estimated Noise variance / planted variance (target 1); leak = same for the others (target 0)
+   country       record       recovery median (5-95%)  rises in    leak median (others)  holds
+   Australia     exporter      0.95 (0.39 to 1.62)      100%        0.00   -0.00    yes
+   Australia     importer      0.99 (0.48 to 1.50)      100%        0.00   -0.00    yes
+   Australia     ships         0.98 (0.16 to 1.95)       98%        0.02   -0.02    yes
+   Brazil        exporter      0.99 (0.45 to 1.59)      100%        0.01   -0.01    yes
+   Brazil        importer      0.97 (0.48 to 1.57)      100%       -0.02    0.02    yes
+   Brazil        ships         0.99 (0.38 to 1.62)      100%        0.01   -0.01    yes
+   Liberia       exporter      0.98 (0.54 to 1.48)      100%        0.00   -0.00    yes
+   Liberia       importer      0.96 (0.45 to 1.60)      100%        0.02   -0.01    yes
+   Liberia       ships         0.99 (0.44 to 1.61)      100%       -0.01    0.00    yes
+   Peru          exporter      1.14 (-1.08 to 2.69)       81%        0.00   -0.00    yes
+   Peru          importer      0.98 (0.47 to 1.64)      100%        0.38    0.01    NO
+   Peru          ships         0.96 (0.43 to 1.57)      100%        0.71   -0.01    NO
+   South Africa  exporter      0.97 (0.44 to 1.55)      100%        0.00   -0.00    yes
+   South Africa  importer      0.99 (0.37 to 1.67)       99%        0.01   -0.03    yes
+   South Africa  ships         0.99 (0.15 to 1.84)       97%        0.01   -0.01    yes
+
+C. COUNTRY TWINS (real-shaped truth + Fitted noise with each country's hat sigmas), scenario bar 711eb91
+   country           realised NSR E/M/S       estimated E/M/S  coverage M/S      bias M/S  right/wrong call  holds
+   Australia         0.77   3.01   0.41    0.81   2.98   0.63     86%   78%     -1%   54%       71%/0%      NO: coverage_ships;bias_ships
+   Brazil            1.11   1.73   0.87    1.13   1.76   0.94     85%   78%      2%    8%       19%/1%      NO: coverage_ships
+   Liberia           0.28   1.00   0.89    0.38   1.00   0.88     88%   89%     -1%   -1%        3%/0%      yes
+   Peru              1.17   1.70   1.65    1.27   1.67   1.72     86%   84%     -2%    4%        4%/3%      yes
+   South Africa      1.28   1.50   1.17    1.35   1.48   1.22     83%   83%     -1%    5%       10%/1%      yes
+   Real TC at the Joint lag, for comparison (E/M/S): AUS undefined/1.63/0.54; BRA 1.25/1.24/0.20; LBR undefined/0.84/0.84; PER undefined/3.29/3.06; ZAF 1.71/1.04/0.65
+
+VERDICT PER COUNTRY (rule in FINAL_BAR.md)
+   Australia     Ship vs Importer: not shown  [twin fails (coverage_ships;bias_ships)]   | Exporter record not measurable (Negative variance in 81% of resamples)
+   Brazil        Ship vs Importer: not shown  [twin fails (coverage_ships)]   | Exporter record measurable (Negative variance in 0% of resamples)
+   Liberia       Ship vs Importer: not shown  [ship and importer intervals overlap at the Joint lag]   | Exporter record not measurable (Negative variance in 83% of resamples)
+   Peru          Ship vs Importer: not shown  [ship and importer intervals overlap at the Joint lag]   | Exporter record not measurable (Negative variance in 50% of resamples)
+   South Africa  Ship vs Importer: not shown  [ship and importer intervals overlap at the Joint lag]   | Exporter record measurable (Negative variance in 0% of resamples)
