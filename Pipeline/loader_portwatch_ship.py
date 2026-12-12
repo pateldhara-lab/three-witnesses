@@ -1,14 +1,17 @@
 """
 PortWatch ship: IMF PortWatch daily port rows -> portwatch_ship.csv
-Dry-bulk tonnes leaving each exporter port / one row per port and month
+Dry-bulk tonnes leaving each exporter port, one row per port and month
 """
 from pathlib import Path
+
 import pandas as pd
 
-
-# Ports come from Lookups/ports.csv
-# Only complete calendar months count: every day must be there.
-# tonnes = the `export_dry_bulk` column. Dry bulk = ship class.
+# Rules used:
+#   - Ports come from Lookups/ports.csv.
+#   - Only complete calendar months count: every day must be there.
+#   - tonnes = the `export_dry_bulk` column. Dry bulk is a ship class, not a
+#     cargo (coal, grain and fertiliser count too). Other ship classes are left
+#     out on purpose.
 
 ROOT = Path(__file__).resolve().parents[1]  
 PORTWATCH = ROOT / "Data" / "Ship tracking" / "portwatch"
@@ -16,7 +19,7 @@ PORTS = ROOT / "Lookups" / "ports.csv"
 COUNTRIES = ROOT / "Lookups" / "countries.csv"
 OUT = ROOT / "Processed" / "by_source" / "portwatch_ship.csv"
 
-SNAPSHOT = "2026-10-26"  
+SNAPSHOT = "2026-10-26"  # the dated folder to read, data run to 2026-10-16
 FIRST_DAY = "2019-01-01"  # PortWatch history starts here
 TONNES_COLUMN = "export_dry_bulk"
 
@@ -25,7 +28,7 @@ assert snapshot_dir.is_dir(), f"snapshot folder not found: {snapshot_dir}"
 
 # Exporter side ports joined by port id
 ports = pd.read_csv(PORTS, dtype=str).fillna("")
-ports = ports[ports["witness_side"] == "exporter port"]
+ports = ports[ports["record_side"] == "exporter port"]
 known = set(pd.read_csv(COUNTRIES, dtype=str)["iso3"])
 assert set(ports["country_iso3"]) <= known, "a port's country is unknown"
 assert ports["portid"].is_unique, "a port id appears twice in ports.csv"
@@ -35,7 +38,7 @@ pieces = []
 for i in range(len(ports)):
     portid, country = ports["portid"][i], ports["country_iso3"][i]
 
-    # port id + an underscore so port91 not confused w/ port910
+    # port id plus an underscore so port91 not equal port910
     files = list((snapshot_dir / "daily").glob(f"{portid}_*.csv"))
     assert len(files) == 1, f"{portid}: found {len(files)} daily files"
     name = files[0].name

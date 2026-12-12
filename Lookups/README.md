@@ -25,7 +25,7 @@ One row per port whose ship records are read from IMF PortWatch.
 |---|---|
 | `portid`, `portwatch_name`, `portwatch_url` | The port's identifier, name and page on the PortWatch portal |
 | `country_iso3` | Exporter the port serves |
-| `witness_side` | Which record the port belongs to (`exporter port`) |
+| `record_side` | Which record the port belongs to (`exporter port`) |
 | `in_country_ship_total` | `yes` when the port's tonnes belong in the exporter's ship total; `no: coal port` for Richards Bay |
 | `feeds_table_column` | `ship_t` when the port is part of the ship total in `side_by_side.csv`; `ship_extra_ports_t` for ports kept in a separate column (Port Walcott) |
 | `sars_office` | Name of the customs office in South Africa's files, used to give each customs row a port |

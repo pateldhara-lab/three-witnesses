@@ -51,8 +51,8 @@ def test_newest_month_left_out(ships):
 
 
 def test_exporter_ports(ships, ports):
-    is_exporter = ports["witness_side"] == "exporter port"
-    is_importer = ports["witness_side"] == "importer port"
+    is_exporter = ports["record_side"] == "exporter port"
+    is_importer = ports["record_side"] == "importer port"
     expected = set(ports.loc[is_exporter, "portid"])
     assert set(ships["port"]) == expected
     assert "port702" not in set(ships["port"])   # Maputo, a control

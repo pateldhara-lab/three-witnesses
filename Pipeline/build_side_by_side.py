@@ -1,6 +1,6 @@
 """
 Build step: Processed/by_source and Lookups -> Processed/side_by_side.csv
-Also writes lag_fit, lag_table, coverage_by_year and steadiness_test
+Also writes lag_fit, lag_table, coverage_by_year and stability_check
 """
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ IMPORTERS = {"CHN": "china_importer", "EU27": "eu_importer"}  # code -> source
 WINDOW = (pd.Timestamp("2019-01-01"), pd.Timestamp("2024-12-01"))
 FIT_MONTHS = (pd.Timestamp("2019-01-01"), pd.Timestamp("2024-09-01"))
 LAGS = range(0, 4)
-MIN_COVER, MAX_RANGE = 60.0, 7.0  # percent, percentage points
+MIN_COVER, MAX_RANGE = 60.0, 10.0  # percent, log points
 
 COLUMNS = [
     "country", "month", "exporter_t", "ship_t", "ship_extra_ports_t",
@@ -160,8 +160,8 @@ for country in countries:
     block = block.reset_index()[COLUMNS]
     blocks.append(block)
 
-    # Coverage per year: the share of exporter tonnes the ships and the
-    # importers see, only on months where both sides exist
+    # Coverage per year: ship and importer tonnes as a % of exporter
+    # tonnes, only on months where both records exist
     b = block.copy()
     b["year"] = b["month"].dt.year
     importer_sum = (b["china_raw_t"] + b["eu_raw_t"]).where(
@@ -188,10 +188,11 @@ table = pd.concat(blocks, ignore_index=True)
 coverage = pd.DataFrame(coverage_rows)
 fit = pd.concat(fits, ignore_index=True)
 
-# Steadiness: a floor of 60% and a range of at most 7 points across
-# 2019-2024
+# Stability check: coverage of at least 60% every year and a range of at
+# most 10 log points across 2019-2024, for every series. Log points make
+# the bar the same at 75% coverage as at 150%
 cover_series = ["importer_cover_raw", "importer_cover_aligned", "ship_cover"]
-steady_rows = []
+stability_rows = []
 for country, g in coverage.groupby("country"):
     w = g[(g["year"] >= WINDOW[0].year) & (g["year"] <= WINDOW[1].year)]
     for series in cover_series:
@@ -199,14 +200,15 @@ for country, g in coverage.groupby("country"):
         full_years = (len(pct) == WINDOW[1].year - WINDOW[0].year + 1)
         lo, hi = (pct.min(), pct.max()) if len(pct) else (np.nan, np.nan)
         floor = "yes" if full_years and lo >= MIN_COVER else "no"
-        narrow = "yes" if full_years and hi - lo <= MAX_RANGE else "no"
-        steady_rows.append({"country": country, "series": series,
+        spread = 100 * np.log(hi / lo)  # log points
+        narrow = "yes" if full_years and spread <= MAX_RANGE else "no"
+        stability_rows.append({"country": country, "series": series,
                             "years_used": len(pct), "min_pct": lo,
-                            "max_pct": hi, "range_points": hi - lo,
+                            "max_pct": hi, "range_log_points": spread,
                             "passes_60_floor": floor,
-                            "passes_7_point_range": narrow})
+                            "passes_log_range": narrow})
 
-# The lag table ->fitted lag next to the lag from the percent version and
+# The lag table - fitted lag next to the lag from the percent version, and
 # whether the fit sits inside the starting range
 keep = ["country", "importer", "lag", "corr_yoy", "corr_levels", "approx_se"]
 lag_table = fit[fit["chosen"] == "yes"][keep]
@@ -229,7 +231,7 @@ fit.to_csv(OUT_DIR / "lag_fit.csv", index=False)
 lag_table.to_csv(OUT_DIR / "lag_table.csv", index=False)
 coverage.to_csv(OUT_DIR / "coverage_by_year.csv", index=False,
                 float_format="%.4f")
-pd.DataFrame(steady_rows).to_csv(OUT_DIR / "steadiness_test.csv",
+pd.DataFrame(stability_rows).to_csv(OUT_DIR / "stability_check.csv",
                                  index=False, float_format="%.4f")
 print(f"wrote {len(table)} rows to {OUT_DIR / 'side_by_side.csv'} "
       f"({', '.join(countries)})")

@@ -27,8 +27,8 @@ PROVISIONAL_NOTE = ("provisional (the series was last updated 2026-08-13 and "
                     "ends December 2025 in its metadata; 2026 values can be "
                     "revised)")
 
-# Read both workbooks
-# Rows 1 and 2 have the series code and title then its one row per month
+# Let's read both workbooks. Rows 1 and 2 have the series code and title,
+# then it is one row per month
 workbooks = [("by volume", "PN38789BM", "millones de toneladas"),
              ("by value", "PN38788BM", "millones US$")]
 series = {}
@@ -43,7 +43,7 @@ for folder, code, unit_words in workbooks:
     assert len(data) == N_MONTHS, f"{path.name}: read {len(data)} months"
     assert data["value"].notna().all(), f"{path.name}: a blank month"
 
-    # 'Ene12' labels
+    # Labels look like 'Ene12', so month name then two digit year
     labels = data["label"].astype(str).str.strip()
     month_number = labels.str[:3].map(MONTHS)
     year_number = labels.str[3:]
@@ -56,13 +56,13 @@ for folder, code, unit_words in workbooks:
 
 volume, value = series["by volume"], series["by value"]
 
-# checking same months in both files and none missing / extra
+# Same months in both files, and none missing or extra
 every_month = pd.date_range(FIRST_MONTH, LAST_MONTH, freq="MS")
 assert list(volume["month"]) == list(every_month), "a month is missing"
 assert list(volume["label"]) == list(value["label"]), "months differ"
 
-# The value file is only here for these checks
-# same zero months in both and a believable price per tonne
+# The value file is only here for these checks - same zero months in both,
+# and a believable price per tonne
 key = volume["month"].dt.strftime("%Y-%m-%d")
 zero_volume = set(key[volume["value"] == 0])
 zero_value = set(key[value["value"] == 0])

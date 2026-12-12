@@ -1,9 +1,11 @@
 """
 South Africa exporter: SARS workbooks -> south_africa_exporter.csv
+
 """
-import pandas as pd
 import io
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]  # repo 
 RAW_DIR = ROOT / "Data" / "Export" / "South Africa"
@@ -12,7 +14,7 @@ PORTS = ROOT / "Lookups" / "ports.csv"
 OUT = ROOT / "Processed" / "by_source" / "south_africa_exporter.csv"
 
 RETRIEVED = "2026-10-09"  
-ORE_TARIFFS = ["26011100", "26011200"]  # HS codes
+ORE_TARIFFS = ["26011100", "26011200"]  # fines and lump, pellets, NOT 26012000
 # Rows per workbook
 FILE_ROWS = {
     "2015-2016.xls": 650, "2017-2018.xls": 796, "2019-2020.xls": 740,
@@ -49,7 +51,7 @@ is_ore = data["Tariff"].isin(ORE_TARIFFS)
 is_za = data["CountryOfOrigin"] == "ZA"
 rows = data[is_ore & is_za].copy()
 
-# Destination name -> 3 letter code 
+# Destination name -> 3 letter code retrievevd through countries.csv
 lookup = pd.read_csv(COUNTRIES, dtype=str, keep_default_na = False)
 lookup = lookup[lookup["sars_name"] != ""]
 assert lookup["sars_name"].is_unique, "a SARS name appears twice"
@@ -86,7 +88,7 @@ out.insert(0, "source", "south_africa_exporter")
 out["flag"] = ""
 out["retrieved"] = RETRIEVED
 
-# Notes: Mozambique is transit and 2026 months can still be revised
+# Notes - Mozambique is transit, and 2026 months can still be revised
 notes = pd.Series("", index=out.index)
 notes = notes.mask(out["counterparty"] == "MOZ", MOZAMBIQUE_NOTE)
 is_2026 = out["month"].dt.year == 2026
@@ -97,7 +99,7 @@ out["note"] = notes
 out = out.sort_values(["month", "counterparty", "port"])
 out = out.reset_index(drop=True)
 
-
+# No month should be missing between the first and the last
 months = out["month"].drop_duplicates()
 every_month = pd.date_range(months.min(), months.max(), freq="MS")
 assert len(months) == len(every_month), "a month is missing"

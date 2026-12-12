@@ -31,13 +31,14 @@ for path in sorted(HEDLAND_DIR.glob("*.pdf")):
     if month < FIRST_MONTH:
         continue
 
+    # loading page is the one with the word LOAD on it
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
             words = page.extract_words()
             if any(w["text"].upper() == "LOAD" for w in words):
                 break
 
-    # Grouping words into lines left to right
+    # Group the words into lines left to right
     lines = []
     for w in sorted(words, key=lambda w: w["top"]):
         if len(lines) > 0 and w["top"] - lines[-1][0]["top"] < 3:
@@ -47,20 +48,20 @@ for path in sorted(HEDLAND_DIR.glob("*.pdf")):
     lines = [sorted(line, key=lambda w: w["x0"]) for line in lines]
 
     
-    # "Total" row delineates each column's right edge
+    # Using Total row tells us where each column's right edge is
     total_line = [line for line in lines if line[0]["text"] == "Total"][0]
     total_words = [w for w in total_line if NUMBER.match(w["text"])]
     edges = [w["x1"] for w in total_words]
     column_totals = [float(w["text"].replace(",", "")) for w in total_words]
 
-    # Iron Ore header is left of numbers
+    # Iron Ore header is left of its numbers
     iron_x = [w["x0"] for line in lines for w in line
               if w["text"] == "Iron"][0]
     iron_column = [i for i in range(len(edges)) if edges[i] >= iron_x][0]
     if column_totals[iron_column] < 0.9 * max(column_totals):
         problems.append(f"{path.name}: Iron Ore is not the big column")
 
-    # placing every number in its column then keep the iron ore ones
+    # Place every number in its column and keep the iron ore ones
     column_sums = [0] * len(edges)
     foreign, domestic = 0, 0
     for line in lines[:lines.index(total_line)]:
@@ -78,7 +79,7 @@ for path in sorted(HEDLAND_DIR.glob("*.pdf")):
             elif column == iron_column:
                 foreign = foreign + value
 
-    # check columns add up to the printed Total row
+    # Every column has to add up to the printed Total row
     for i in range(len(edges)):
         if abs(column_sums[i] - column_totals[i]) >= 1:
             problems.append(f"{path.name}: column {i} does not add up")
@@ -94,7 +95,7 @@ for path in sorted((DAMPIER_DIR / "annual_fy").glob("FY*.pdf")):
     if int(path.name[2:6]) >= 2018:
         annual_files.append(path)
 
-# monthly is YTD so fetch newest one per year  
+# monthly is YTD so we want the newest one per year  
 newest = {}
 for path in sorted((DAMPIER_DIR / "monthly_ytd").glob("*.pdf")):
     newest[path.name.split("_")[-1]] = path
@@ -128,7 +129,7 @@ for path in annual_files + list(newest.values()):
             continue
         label_name = label[0]["text"].lstrip("0123456789")
 
-        # Some digits are printed with a gap after them e.g (1 41,228,181)
+        # Some digits are printed with a gap after them (1 41,228,181)
         # Touching pieces belong together column gaps are much wider
         groups, last_x1 = [], -99
         for w in line[line.index(label[0]) + 1:]:
@@ -138,7 +139,7 @@ for path in annual_files + list(newest.values()):
                 groups.append(w["text"])
             last_x1 = w["x1"]
 
-        # First column is iron ore / a dash means the month hasn't happened
+        # First column is iron ore (a dash means the month hasn't happened)
         if groups[0] == "-":
             continue
         value = int(groups[0].replace(",", ""))
@@ -156,7 +157,7 @@ for path in annual_files + list(newest.values()):
             rows.append([month, "port276", month_values[month],
                          "iron ore out, financial year table"])
 
-# Write to clean-file format
+# Write clean-file format
 data = pd.DataFrame(rows, columns=["month", "port", "tonnes", "note"])
 data = data.sort_values(["port", "month"])
 data["source"] = "australia_exporter"
@@ -172,7 +173,7 @@ data.to_csv(OUT, index=False)
 
 print(data.groupby("port")["month"].agg(["count", "min", "max"]))
 
-# check totals
+# Let's see if anything didn't add up to the printed totals
 if len(problems) == 0:
     print("Every file adds up to its printed totals")
 for problem in problems:

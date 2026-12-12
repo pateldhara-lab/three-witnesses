@@ -1,11 +1,13 @@
 """
 Liberia exporter: CBL Monthly Economic Reviews -> liberia_exporter.csv
+Reads liberia_iron_ore_monthly.csv, the tonnage most issues agree on per month
 """
-import numpy as np
-import pandas as pd
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]  
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]  # the repo folder
 RAW_DIR = ROOT / "Data" / "Export" / "Liberia"
 OUT = ROOT / "Processed" / "by_source" / "liberia_exporter.csv"
 
@@ -19,14 +21,15 @@ KNOWN_SOURCE_ERROR = {
                    "1.0 Mt and EU customs 0.67 Mt; treated as missing"),
 }
 
-
+# Let's read the the agreed tonnages, one row per month for the volume measure
 agreed = pd.read_csv(RAW_DIR / "liberia_iron_ore_monthly.csv",
                      dtype={"month": str})
 agreed = agreed[agreed["measure"] == MEASURE].set_index("month")
-assert agreed.index.is_unique, "a month repeats in the agreed figures"
+assert agreed.index.is_unique, "a month repeats in the agreed tonnages"
 
 months = pd.date_range(FIRST_MONTH, LAST_MONTH, freq="MS")
 assert len(months) == N_MONTHS, "wrong number of months in the window"
+# every agreed month must sit inside the window
 outside = sorted(set(agreed.index) - set(months.strftime("%Y-%m")))
 assert not outside, f"agreed months outside the window: {outside}"
 
@@ -73,6 +76,6 @@ print(f"wrote {len(out)} rows to {OUT} ({n_tonnes} with tonnes; "
       f"{n_missing} missing, {n_error} known source error, "
       f"{n_single} single source, {n_slip} unit slip corrected)")
 
-
+# Total per year in millions of tonnes
 yearly = out.groupby(out["month"].dt.year)["tonnes"].sum() / 1e6
 print(yearly.round(2).to_string())

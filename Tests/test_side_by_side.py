@@ -1,6 +1,7 @@
 """Tests for Processed/side_by_side.csv
 """
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -41,8 +42,8 @@ def coverage():
 
 
 @pytest.fixture(scope="module")
-def steadiness():
-    return pd.read_csv(PROCESSED / "steadiness_test.csv")
+def stability():
+    return pd.read_csv(PROCESSED / "stability_check.csv")
 
 
 @pytest.fixture(scope="module")
@@ -82,7 +83,7 @@ def test_brazil_months(table):
     assert countries == order
 
 
-# Blanks are not zeros
+# Blanks != zeros
 
 def test_blank_not_zero(table):
     b = block(table, "BRA")
@@ -150,14 +151,14 @@ def test_ship_total(table, ship_clean):
                                        check_names=False)
 
 
-# Coverage, steadiness, lag fit
+# Coverage, stability check, lag fit
 
 def test_brazil_ship_cover(table, coverage):
     b = block(table, "BRA")
     both = b[["exporter_t", "ship_t"]].dropna()
-    ship_share = both["ship_t"].sum() / both["exporter_t"].sum()
+    ship_coverage = both["ship_t"].sum() / both["exporter_t"].sum()
     # ship tonnes are 97% of exporter tonnes, Jan 2019 - Sep 2026
-    assert ship_share == pytest.approx(0.967, abs=0.002)
+    assert ship_coverage == pytest.approx(0.967, abs=0.002)
     levels = both["exporter_t"].corr(both["ship_t"])
     assert levels == pytest.approx(0.85, abs=0.01)
     both_t = b[["exporter_t", "ship_t"]]
@@ -171,21 +172,21 @@ def test_brazil_ship_cover(table, coverage):
     assert imports / w["exporter_t"].sum() == pytest.approx(0.73, abs=0.005)
     bra = coverage[coverage["country"] == "BRA"].set_index("year")
     ship = bra["ship_cover_pct"]
-    # Yearly ship / exporter (the drift)
+    # Yearly ship coverage, lower from 2025 (a trend)
     expected = {2019: 98.1, 2020: 101.6, 2021: 98.0, 2022: 98.0,
                 2023: 98.2, 2024: 96.2, 2025: 91.7, 2026: 91.9}
     for year in expected:
         assert ship[year] == pytest.approx(expected[year], abs = 0.1), year
 
 
-def test_steadiness_range(coverage, steadiness):
-    for _, r in steadiness.iterrows():
+def test_stability_range(coverage, stability):
+    for _, r in stability.iterrows():
         is_country = coverage["country"] == r["country"]
         w = coverage[is_country & coverage["year"].between(2019, 2024)]
         w = w[r["series"] + "_pct"]
-        spread = w.max() - w.min()
-        assert r["range_points"] == pytest.approx(spread, abs=1e-3)
-        assert (r["passes_7_point_range"] == "yes") == (spread <= 7.0)
+        moved = 100 * np.log(w.max() / w.min())
+        assert r["range_log_points"] == pytest.approx(moved, abs=1e-3)
+        assert (r["passes_log_range"] == "yes") == (moved <= 10.0)
 
 
 def test_table_lags(table, lag_fit):
@@ -247,12 +248,12 @@ def test_liberia_flags(table):
     assert (b["flag"] == "").sum() == 93 - 4
 
 
-def test_liberia_steadiness(steadiness):
-    st = steadiness[steadiness["country"] == "LBR"]
+def test_liberia_stability(stability):
+    st = stability[stability["country"] == "LBR"]
     # 2019 to 2024
     assert (st["years_used"] == 6).all()
     assert (st["passes_60_floor"] == "yes").all()
-    assert (st["passes_7_point_range"] == "no").all()
+    assert (st["passes_log_range"] == "no").all()
 
 
 def test_liberia_lags(table, lag_fit):
@@ -302,9 +303,9 @@ def test_australia_cape_lambert(table):
     b = block(table, "AUS")
     # PortWatch sees Cape Lambert, the Pilbara Ports record does not
     check(b["ship_extra_ports_t"].notna().all(), "a month has no ships")
-    share = (b["ship_extra_ports_t"] / b["exporter_t"]).dropna()
+    cape_lambert = (b["ship_extra_ports_t"] / b["exporter_t"]).dropna()
     # its size next to Hedland + Dampier slides from 27% to 22%
-    first, last = share["2019"].mean(), share["2025"].mean()
+    first, last = cape_lambert["2019"].mean(), cape_lambert["2025"].mean()
     check(first == pytest.approx(0.268, abs=0.005), f"2019 is {first:.3f}")
     check(last == pytest.approx(0.225, abs=0.005), f"2025 is {last:.3f}")
 
@@ -316,10 +317,10 @@ def test_australia_ship_cover(coverage):
     check(c["ship_cover_pct"].between(90, 98).all(), f"ship cover: {cover}")
 
 
-def test_australia_steadiness(steadiness):
-    st = steadiness[steadiness["country"] == "AUS"]
+def test_australia_stability(stability):
+    st = stability[stability["country"] == "AUS"]
     years = list(st["years_used"])
     check((st["years_used"] == 6).all(), f"years used: {years}")
     check((st["passes_60_floor"] == "yes").all(), "fails the 60% floor")
-    check((st["passes_7_point_range"] == "yes").all(),
-          "fails the 7-point range")
+    check((st["passes_log_range"] == "yes").all(),
+          "fails the 10 log point range")

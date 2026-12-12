@@ -1,4 +1,4 @@
-portid,portwatch_name,country_iso3,witness_side,in_country_ship_total,feeds_table_column,sars_office,lat,lon,portwatch_url
+portid,portwatch_name,country_iso3,record_side,in_country_ship_total,feeds_table_column,sars_office,lat,lon,portwatch_url
 port955,Port Hedland,AUS,exporter port,yes,ship_t,,-20.33066003,118.5643416,https://portwatch.imf.org/pages/1f3c8e478b2a44f2b2a8c759e71c438c
 port276,Dampier,AUS,exporter port,yes,ship_t,,-20.6266866,116.7424761,https://portwatch.imf.org/pages/76ef2807f39d4a88b126177ec92a4ae5
 port981,Port Walcott,AUS,exporter port,yes,ship_extra_ports_t,,-20.60828612,117.1656515,https://portwatch.imf.org/pages/bf6bb9c5e6c340ad88bff78c8b160716

@@ -1,31 +1,33 @@
 """
 EU importer: Comext long csv -> Processed/by_source/eu_importer.csv
+
 """
 from pathlib import Path
+
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]  
+ROOT = Path(__file__).resolve().parents[1]  # the repo folder
 RAW = ROOT / "Data" / "Import" / "EU" / "eu_iron_ore_imports_long.csv"
 LOOKUP = ROOT / "Lookups" / "countries.csv"
 OUT = ROOT / "Processed" / "by_source" / "eu_importer.csv"
 
-RETRIEVED = "2026-10-09"  # download date
+RETRIEVED = "2026-10-09"  # download date, from README_european_union.txt
 TOTAL_ROW = "EU27_2020"  # the reporter row that already adds up all 27 states
-PRODUCTS = ["26011100", "26011200"]  # non-agglomerated, agglomerated (HS codes)
+PRODUCTS = ["26011100", "26011200"]  # non-agglomerated, agglomerated
 
 raw = pd.read_csv(RAW, dtype={"product_cn8": str, "period": str})
 
-# quantity_tonnes in the file is rounded to 0.1 t so we convert the native
-# 100 kg unit ourselves. First check it lines up.
+# quantity_tonnes in the file is rounded to 0.1 t, so we convert the native
+# 100 kg unit ourselves - just checking it lines up first
 diff = (raw["quantity_100kg"] / 10 - raw["quantity_tonnes"]).abs()
 assert (diff < 0.06).all(), "unit conversion does not match"
 
-# 3 letter ISO country codes lookup
+# Partner codes -> our three letter code, for every exporter in the lookup
 lookup = pd.read_csv(LOOKUP, dtype=str).fillna("")
 ours = lookup[lookup["project_role"].str.startswith("exporter")]
 codes = dict(zip(ours["eurostat_partner"], ours["iso3"]))
 
-
+# eu_rows - only the EU27 total reporter, no member states
 eu_total = raw[raw["reporter"] == TOTAL_ROW]
 
 # The EU27 total should equal the member states added up (this is why we
@@ -44,7 +46,8 @@ assert (difference < 1).all(), "EU27 total differs from the member states"
 grouped = total_rows.groupby(["period", "partner"], as_index=False)
 listed = grouped["quantity_100kg"].sum()
 
-
+# Comext lists an origin only when something was recorded, so a month it
+# does not list is a real 0
 covered_months = sorted(eu_total["period"].unique())
 grid = pd.MultiIndex.from_product([covered_months, list(codes)],
                                   names=["period", "partner"])
@@ -67,7 +70,7 @@ out = pd.DataFrame(
 )
 out = out.sort_values(["month", "exporter"]).reset_index(drop=True)
 
-# check no month missing between the first and the last
+# No month should be missing between the first and the last
 months = out["month"].drop_duplicates()
 every_month = pd.date_range(months.min(), months.max(), freq="MS")
 assert len(months) == len(every_month), "a month is missing"

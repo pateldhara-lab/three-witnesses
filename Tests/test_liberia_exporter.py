@@ -69,22 +69,22 @@ def test_yearly_totals(liberia):
         assert total == pytest.approx(YEARLY_MT[year], abs=0.006), year
 
 
-def test_printed_figures(liberia, printed):
-    # every month with tonnes matches a figure some issue printed, within 5 t
+def test_printed_values(liberia, printed):
+    # every month with tonnes matches a value some issue printed, within 5 t
     # (October 2022 is printed as 461.84, in thousands of tonnes)
     t = tonnes_by_month(liberia).dropna()
     assert len(t) == 91
     for month, tonnes in t.items():
         key = month.strftime("%Y-%m")
-        assert key in printed.index, f"{key}: no printed figure"
-        figures = []
+        assert key in printed.index, f"{key}: no printed value"
+        values = []
         for piece in printed.loc[key, "all_prints"].split(" ; "):
-            figures.append(float(piece.split(":")[1].rstrip("†±≠*")))
+            values.append(float(piece.split(":")[1].rstrip("†±≠*")))
         close = False
-        for p in figures:
+        for p in values:
             if abs(tonnes - p) <= 5.0 or abs(tonnes - p * 1000) <= 5.0:
                 close = True
-        assert close, f"{key}: {tonnes} not among printed {figures}"
+        assert close, f"{key}: {tonnes} not among printed {values}"
 
 
 # The months where issues disagree
@@ -117,7 +117,7 @@ def test_december_2025(liberia, printed):
     assert row["tonnes"] == ""   # blank means not available, never zero
     assert row["flag"] == "known_source_error"
     assert "PortWatch" in row["note"] and "EU" in row["note"]
-    # the bank's figure is still in the monthly file, not corrected
+    # the bank's value is still in the monthly file, not corrected
     assert printed.loc["2025-12", "agreed_value"] == pytest.approx(4_977_124.0)
 
 
