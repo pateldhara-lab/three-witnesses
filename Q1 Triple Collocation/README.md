@@ -1,4 +1,4 @@
-# Methods: triple collocation and its evaluation
+# Q1: triple collocation and its evaluation
 
 Code that estimates the error in each of three records of monthly iron-ore exports (the exporter's record, the importers' customs records and ship tracking from IMF PortWatch) with triple collocation (TC), and that tests how well the estimate works. It supports Sections 2.2 and 3.2 and Appendix G of the report.
 
@@ -35,7 +35,7 @@ Code that estimates the error in each of three records of monthly iron-ore expor
 
 From the repository root:
 pip install -r requirements.txt
-cd Methods
+cd "Q1 Triple Collocation"
 python -m pytest
 python scripts/run_real_data.py
 python scripts/run_sensitivity.py
